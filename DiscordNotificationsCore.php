@@ -205,8 +205,9 @@ class DiscordNotificationsCore {
 			$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary )->inContentLanguage()->plain()
 		)->inContentLanguage()->text();
 		if ( $wgDiscordIncludeDiffSize ) {
-			$message .= ' (' . self::msg( 'discordnotifications-bytes',
-				$article->getRevision()->getSize() - $article->getRevision()->getPrevious()->getSize() ) . ')';
+			$sizediff = $article->getRevision()->getSize() - $article->getRevision()->getPrevious()->getSize();
+			$sign = ($sizediff > 0 ? '+' : '');
+			$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', $sizediff ) . ')';
 		}
 		self::pushDiscordNotify( $message, $user, 'article_saved' );
 		return true;
@@ -238,7 +239,9 @@ class DiscordNotificationsCore {
 			} else {
 				$size = $article->getRevision()->getSize();
 			}
-			$message .= " (" . self::msg( 'discordnotifications-bytes', $size ) . ")";
+			$sizediff = $article->getRevision()->getSize();
+			$sign = ($sizediff > 0 ? '+' : '');
+			$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', $sizediff ) . ')';
 		}
 		self::pushDiscordNotify( $message, $user, 'article_inserted' );
 		return true;
