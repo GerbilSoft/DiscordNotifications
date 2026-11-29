@@ -149,7 +149,9 @@ class DiscordNotificationsCore {
 			self::getDiscordArticleText( $wikiPage ),
 			$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary ) );
 			if ( $wgDiscordIncludeDiffSize ) {
-				$message .= " (" . self::msg( 'discordnotifications-bytes', $revisionRecord->getSize() ) . ")";
+				$sizediff = $article->getRevision()->getSize();
+				$sign = ($sizediff > 0 ? '+' : '');
+				$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
 			}
 			self::pushDiscordNotify( $message, $user, 'article_inserted' );
 		} else {
@@ -164,8 +166,9 @@ class DiscordNotificationsCore {
 				self::getDiscordArticleText( $wikiPage, true ),
 				$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary ) );
 			if ( $wgDiscordIncludeDiffSize ) {
-				$message .= ' (' . self::msg( 'discordnotifications-bytes',
-					$revisionRecord->getSize() - MediaWiki\MediaWikiServices::getInstance()->getRevisionLookup()->getPreviousRevision( $revisionRecord )->getSize() ) . ')';
+				$sizediff = $revisionRecord->getSize() - MediaWiki\MediaWikiServices::getInstance()->getRevisionLookup()->getPreviousRevision( $revisionRecord )->getSize();
+				$sign = ($sizediff > 0 ? '+' : '');
+				$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
 			}
 			self::pushDiscordNotify( $message, $user, 'article_saved' );
 		}
@@ -239,9 +242,8 @@ class DiscordNotificationsCore {
 			} else {
 				$size = $article->getRevision()->getSize();
 			}
-			$sizediff = $article->getRevision()->getSize();
-			$sign = ($sizediff > 0 ? '+' : '');
-			$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
+			$sign = ($size > 0 ? '+' : '');
+			$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($size) ) . ')';
 		}
 		self::pushDiscordNotify( $message, $user, 'article_inserted' );
 		return true;
