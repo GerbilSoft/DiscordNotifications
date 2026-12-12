@@ -149,7 +149,7 @@ class DiscordNotificationsCore {
 			self::getDiscordArticleText( $wikiPage ),
 			$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary ) );
 			if ( $wgDiscordIncludeDiffSize ) {
-				$sizediff = $article->getRevision()->getSize();
+				$sizediff = $revisionRecord->getSize();
 				$sign = ($sizediff > 0 ? '+' : '');
 				$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
 			}
