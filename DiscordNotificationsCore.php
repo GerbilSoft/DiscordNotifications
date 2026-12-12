@@ -404,7 +404,7 @@ class DiscordNotificationsCore {
 	 * Occurs after the request to block an IP or user has been processed
 	 * @see http://www.mediawiki.org/wiki/Manual:MediaWiki_hooks/BlockIpComplete
 	 */
-	public static function onDiscordUserBlocked( Block $block, $user ) {
+	public static function onDiscordUserBlocked( $block, $user ) {
 		global $wgDiscordNotificationBlockedUser;
 		if ( !$wgDiscordNotificationBlockedUser ) return;
 
