@@ -152,7 +152,9 @@ class DiscordNotificationsCore {
 			self::getDiscordArticleText( $wikiPage ),
 			$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary ) );
 			if ( $wgDiscordIncludeDiffSize ) {
-				$message .= " (" . self::msg( 'discordnotifications-bytes', $revisionRecord->getSize() ) . ")";
+				$sizediff = $revisionRecord->getSize();
+				$sign = ($sizediff > 0 ? '+' : '');
+				$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
 			}
 			self::pushDiscordNotify( $message, $user, 'article_inserted' );
 		} else {
@@ -167,8 +169,9 @@ class DiscordNotificationsCore {
 				self::getDiscordArticleText( $wikiPage, true ),
 				$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary ) );
 			if ( $wgDiscordIncludeDiffSize ) {
-				$message .= ' (' . self::msg( 'discordnotifications-bytes',
-					$revisionRecord->getSize() - MediaWiki\MediaWikiServices::getInstance()->getRevisionLookup()->getPreviousRevision( $revisionRecord )->getSize() ) . ')';
+				$sizediff = $revisionRecord->getSize() - MediaWiki\MediaWikiServices::getInstance()->getRevisionLookup()->getPreviousRevision( $revisionRecord )->getSize();
+				$sign = ($sizediff > 0 ? '+' : '');
+				$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
 			}
 			self::pushDiscordNotify( $message, $user, 'article_saved' );
 		}
@@ -208,8 +211,9 @@ class DiscordNotificationsCore {
 			$summary == "" ? "" : wfMessage( 'discordnotifications-summary' )->plaintextParams( $summary )->inContentLanguage()->plain()
 		)->inContentLanguage()->text();
 		if ( $wgDiscordIncludeDiffSize ) {
-			$message .= ' (' . self::msg( 'discordnotifications-bytes',
-				$article->getRevision()->getSize() - $article->getRevision()->getPrevious()->getSize() ) . ')';
+			$sizediff = $article->getRevision()->getSize() - $article->getRevision()->getPrevious()->getSize();
+			$sign = ($sizediff > 0 ? '+' : '');
+			$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($sizediff) ) . ')';
 		}
 		self::pushDiscordNotify( $message, $user, 'article_saved' );
 		return true;
@@ -241,7 +245,8 @@ class DiscordNotificationsCore {
 			} else {
 				$size = $article->getRevision()->getSize();
 			}
-			$message .= " (" . self::msg( 'discordnotifications-bytes', $size ) . ")";
+			$sign = ($size > 0 ? '+' : '');
+			$message .= ' (' . $sign . self::msg( 'discordnotifications-bytes', number_format($size) ) . ')';
 		}
 		self::pushDiscordNotify( $message, $user, 'article_inserted' );
 		return true;
