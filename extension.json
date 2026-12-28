@@ -27,6 +27,11 @@
 				"DiscordNotificationsCore::onDiscordArticleMoved"
 			]
 		],
+		"PageMoveComplete": [
+			[
+				"DiscordNotificationsCore::onDiscordPageMoveComplete"
+			]
+		],
 		"AddNewAccount": [
 			[
 				"DiscordNotificationsCore::onDiscordNewUserAccount"

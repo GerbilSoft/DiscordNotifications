@@ -1,6 +1,9 @@
 <?php
 
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Linker\LinkTarget;
+use MediaWiki\User\UserIdentity;
+use MediaWiki\Revision\RevisionRecord;
 
 class DiscordNotificationsCore {
 	/**
@@ -147,6 +150,11 @@ class DiscordNotificationsCore {
 		if ( $wikiPage->getTitle()->getNsText() && $wikiPage->getTitle()->getNsText() == self::msg( 'discordnotifications-file-namespace' ) ) return true;
 
 		if ( $isNew ) {
+			// HACK for MW 1.37+: Don't report a new page if it's actually just a page being moved.
+			if (strpos($summary, ' moved page [[') !== 0) {
+				return true;
+			}
+
 			$message = self::msg( 'discordnotifications-article-created',
 			self::getDiscordUserText( $user ),
 			self::getDiscordArticleText( $wikiPage ),
@@ -277,6 +285,7 @@ class DiscordNotificationsCore {
 	/**
 	 * Occurs after a page has been moved.
 	 * @see https://www.mediawiki.org/wiki/Manual:Hooks/TitleMoveComplete
+	 * NOTE: Deprecated as of MW 1.35; removed as of MW 1.37 (see onDiscordPageMoveComplete)
 	 */
 	public static function onDiscordArticleMoved( $title, $newtitle, $user, $oldid, $newid, $reason = null ) {
 		global $wgDiscordNotificationMovedArticle;
@@ -288,6 +297,31 @@ class DiscordNotificationsCore {
 			self::getDiscordTitleText( $newtitle ),
 			$reason );
 		self::pushDiscordNotify( $message, $user, 'article_moved' );
+		return true;
+	}
+
+	/**
+	 * Occurs after a page has been moved. (MW 1.35+)
+	 * @see https://www.mediawiki.org/wiki/Manual:Hooks/TitleMoveComplete
+	 */
+	public static function onDiscordPageMoveComplete(
+		MediaWiki\Linker\LinkTarget $old,
+		MediaWiki\Linker\LinkTarget $new,
+		MediaWiki\User\UserIdentity $userIdentity,
+		int $pageid,
+		int $redirid,
+		string $reason,
+		MediaWiki\Revision\RevisionRecord $revision )
+	{
+		global $wgDiscordNotificationMovedArticle;
+		if ( !$wgDiscordNotificationMovedArticle ) return;
+
+		$message = self::msg( 'discordnotifications-article-moved',
+			self::getDiscordUserText( $userIdentity ),
+			self::getDiscordTitleText( $old ),
+			self::getDiscordTitleText( $new ),
+			$reason );
+		self::pushDiscordNotify( $message, $userIdentity, 'article_moved' );
 		return true;
 	}
 
